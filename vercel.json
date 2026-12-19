@@ -5,7 +5,7 @@
   "outputDirectory": "Frontend/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "Backend/node_modules/@sparticuz/chromium/bin/**",
+      "includeFiles": "Backend/node_modules/{@sparticuz/chromium/bin,@napi-rs/canvas,@napi-rs/canvas-linux-x64-gnu}/**",
       "maxDuration": 60
     }
   },

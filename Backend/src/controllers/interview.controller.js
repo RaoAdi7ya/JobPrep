@@ -1,4 +1,3 @@
-const pdfParse = require("pdf-parse");
 const {
   generateInterviewReport,
   generateResumePdf,
@@ -14,7 +13,8 @@ async function generateInterViewReportController(req, res) {
     if (req.file.buffer.subarray(0, 5).toString() !== "%PDF-") {
       return res.status(400).json({message: "Upload a PDF file."});
     }
-    const parser = new pdfParse.PDFParse({ data: new Uint8Array(req.file.buffer) });
+    const { PDFParse } = require("pdf-parse");
+    const parser = new PDFParse({ data: new Uint8Array(req.file.buffer) });
     try { resumeText = (await parser.getText({ first: 10 })).text; }
     catch { return res.status(400).json({ message: "Cannot read this PDF." }); }
     finally { await parser.destroy(); }
