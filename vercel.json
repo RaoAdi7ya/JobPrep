@@ -1,0 +1,26 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix Backend && npm ci --prefix Frontend",
+  "buildCommand": "npm run build --prefix Frontend",
+  "outputDirectory": "Frontend/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "Backend/node_modules/@sparticuz/chromium/bin/**",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/interview/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(login|register)",
+      "destination": "/index.html"
+    }
+  ]
+}

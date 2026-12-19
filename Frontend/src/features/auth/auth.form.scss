@@ -42,3 +42,29 @@ main{
 
     }
 }
+main.auth-screen {
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at 20% 0%, #361b2a, transparent 55%), #101014;
+  .form-container {
+    min-width: 0;
+    width: min(100%, 440px);
+    background: #1b1b21;
+    border: 1px solid #363640;
+    padding: clamp(22px, 5vw, 42px);
+    border-radius: 24px;
+    box-shadow: 0 20px 70px #0004;
+  }
+  .wordmark { font-size: 1.35rem; font-weight: 800; letter-spacing: -.05em; margin-bottom: 1rem; }
+  h1 { letter-spacing: -.04em; line-height: 1.1; }
+  p { color: #bdbdc9; line-height: 1.55; font-size: .95rem; }
+  a, .wordmark span { color: #ff779f; }
+  a:hover { text-decoration: underline; }
+  form { gap: 1rem; margin-block: .5rem; }
+  label { font-size: .9rem; font-weight: 600; }
+  .input-group input {
+    background: #101014; border: 1px solid #44444d; color: white;
+    font-size: 16px; width: 100%;
+    &:focus-visible { outline: 2px solid #ff779f; }
+  }
+  button.primary-button { background: #c6114d; color: white; font-weight: 700; min-height: 46px; margin-top: .5rem; cursor: pointer; }
+}

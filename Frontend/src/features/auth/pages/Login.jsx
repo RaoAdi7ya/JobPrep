@@ -26,9 +26,11 @@ const Login = () => {
     }
 
   return (
-    <main>
+    <main className="auth-screen">
         <div className="form-container">
-            <h1>Login</h1>
+            <div className="wordmark">Job<span>Prep</span></div>
+            <h1>Welcome back</h1>
+            <p>Turn a job description and your experience into a focused interview practice plan.</p>
 
             <form onSubmit={handleSubmit}>
                 <div className="input-group">
@@ -36,7 +38,7 @@ const Login = () => {
                     <input
                     onChange = {(e) => setEmail(e.target.value)}
                     
-                    type="email" id="email" name="email" placeholder="Enter your email" />
+                    required type="email" id="email" name="email" placeholder="Enter your email" />
 
                 </div>
                 <div className="input-group">
@@ -44,7 +46,7 @@ const Login = () => {
                     <input
                     onChange = {(e) => setPassword(e.target.value)}
                     
-                    type="password" id="password" name="password" placeholder="Enter your password" />
+                    required type="password" id="password" name="password" placeholder="Enter your password" />
                 </div>
                 <button className="button primary-button" type="submit">Login</button>
             </form>

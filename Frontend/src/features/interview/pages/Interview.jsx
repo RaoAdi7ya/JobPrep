@@ -117,7 +117,7 @@ const RoadMapDay = ({ day }) => (
       <h3 className="roadmap-day__focus">{day.focus}</h3>
     </div>
     <ul className="roadmap-day__tasks">
-      {day.tasks.map((task, i) => (
+      {(Array.isArray(day.tasks) ? day.tasks : [day.tasks]).map((task, i) => (
         <li key={i}>
           <span className="roadmap-day__bullet" />
           {task}
@@ -232,11 +232,11 @@ const Interview = () => {
               <div className="content-header">
                 <h2>Preparation Road Map</h2>
                 <span className="content-header__count">
-                  {report.preparationPlan.length}-day plan
+                  {(report.preparationPlan || []).length}-day plan
                 </span>
               </div>
               <div className="roadmap-list">
-                {report.preparationPlan.map((day) => (
+                {(report.preparationPlan || []).map((day) => (
                   <RoadMapDay key={day.day} day={day} />
                 ))}
               </div>

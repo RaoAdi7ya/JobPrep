@@ -9,20 +9,27 @@ const interviewReportModel = require("../models/interviewReport.model");
  * @description Controller to generate interview report based on user self description, resume and job description.
  */
 async function generateInterViewReportController(req, res) {
-  const resumeContent = await new pdfParse.PDFParse(
-    Uint8Array.from(req.file.buffer),
-  ).getText();
+  let resumeText = "";
+  if (req.file) {
+    if (req.file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+      return res.status(400).json({message: "Upload a PDF file."});
+    }
+    const parser = new pdfParse.PDFParse({ data: new Uint8Array(req.file.buffer) });
+    try { resumeText = (await parser.getText({ first: 10 })).text; }
+    catch { return res.status(400).json({ message: "Cannot read this PDF." }); }
+    finally { await parser.destroy(); }
+  }
   const { selfDescription, jobDescription } = req.body;
 
   const interViewReportByAi = await generateInterviewReport({
-    resume: resumeContent.text,
+    resume: resumeText,
     selfDescription,
     jobDescription,
   });
 
   const interviewReport = await interviewReportModel.create({
     user: req.user.id,
-    resume: resumeContent.text,
+    resume: resumeText,
     selfDescription,
     jobDescription,
     ...interViewReportByAi,
@@ -81,7 +88,7 @@ async function generateResumePdfController(req, res) {
   const { interviewReportId } = req.params;
 
   const interviewReport =
-    await interviewReportModel.findById(interviewReportId);
+    await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id });
 
   if (!interviewReport) {
     return res.status(404).json({
@@ -102,7 +109,7 @@ async function generateResumePdfController(req, res) {
     "Content-Disposition": `attachment; filename=resume_${interviewReportId}.pdf`,
   });
 
-  res.send(pdfBuffer);
+  res.send(Buffer.from(pdfBuffer));
 }
 
 module.exports = {

@@ -1,7 +1,6 @@
 const Groq = require("groq-sdk");
 const { z } = require("zod");
-const { zodToJsonSchema } = require("zod-to-json-schema");
-const puppeteer = require("puppeteer");
+const puppeteer = require("puppeteer-core");
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -101,6 +100,7 @@ const interviewReportSchema = z.object({
 
   title: z
     .string()
+    .default("Interview Report")
     .describe(
       "The title of the job for which the interview report is generated",
     ),
@@ -114,7 +114,7 @@ async function generateInterviewReport({
   try {
     console.log("1. Sending request to Groq...");
 
-    const jsonSchema = zodToJsonSchema(interviewReportSchema);
+    const jsonSchema = z.toJSONSchema(interviewReportSchema);
 
     const prompt = `
 Generate a detailed interview report for a candidate with the following details.
@@ -138,6 +138,7 @@ Your responsibilities:
 6. Provide detailed, practical answers and important points to cover.
 7. Identify missing or weak skills and assign severity.
 8. Create a practical day-wise preparation plan.
+9. Provide a concise job title in the "title" field.
 
 Important:
 - Base your evaluation on the supplied information.
@@ -145,6 +146,9 @@ Important:
 - Make questions relevant to the actual job description.
 - Provide actionable preparation tasks.
 - Return all fields required by the JSON schema.
+
+Respond ONLY with valid JSON matching this JSON Schema:
+${JSON.stringify(jsonSchema)}
 `;
 
     const response = await groq.chat.completions.create({
@@ -162,14 +166,7 @@ Important:
         },
       ],
 
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "interview_report",
-          strict: true,
-          schema: jsonSchema,
-        },
-      },
+      response_format: { type: "json_object" },
     });
 
     const rawText = response.choices[0]?.message?.content;
@@ -186,9 +183,14 @@ Important:
 
     return validatedReport;
   } catch (error) {
-    console.error("Groq Interview Report Error:", error);
+    console.error("Groq Interview Report Error:");
     throw error;
   }
+}
+
+async function serverlessOptions() {
+  const { default: chromium } = await import("@sparticuz/chromium");
+  return { args: chromium.args, executablePath: await chromium.executablePath() };
 }
 
 async function generatePdfFromHtml(htmlContent) {
@@ -197,11 +199,16 @@ async function generatePdfFromHtml(htmlContent) {
   try {
     browser = await puppeteer.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      ...(process.env.VERCEL ? await serverlessOptions() : {
+        executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe"
+      }),
     });
 
     const page = await browser.newPage();
 
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", request => request.abort());
     await page.setContent(htmlContent, {
       waitUntil: "networkidle0",
     });
@@ -219,7 +226,7 @@ async function generatePdfFromHtml(htmlContent) {
 
     return pdfBuffer;
   } catch (error) {
-    console.error("PDF Generation Error:", error);
+    console.error("PDF Generation Error:");
     throw error;
   } finally {
     if (browser) {
@@ -238,7 +245,7 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
   try {
     console.log("1. Generating tailored resume using Groq...");
 
-    const resumeJsonSchema = zodToJsonSchema(resumePdfSchema);
+    const resumeJsonSchema = z.toJSONSchema(resumePdfSchema);
 
     const prompt = `
 Generate a professional, ATS-friendly resume for the candidate.
@@ -266,6 +273,8 @@ Requirements:
 10. Return the complete HTML document, including CSS.
 
 The response must contain a single JSON field named "html".
+Respond ONLY with valid JSON matching this JSON Schema:
+${JSON.stringify(resumeJsonSchema)}
 `;
 
     const response = await groq.chat.completions.create({
@@ -283,14 +292,7 @@ The response must contain a single JSON field named "html".
         },
       ],
 
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "resume_html",
-          strict: true,
-          schema: resumeJsonSchema,
-        },
-      },
+      response_format: { type: "json_object" },
     });
 
     const rawText = response.choices[0]?.message?.content;
@@ -309,7 +311,7 @@ The response must contain a single JSON field named "html".
 
     return pdfBuffer;
   } catch (error) {
-    console.error("Groq Resume PDF Error:", error);
+    console.error("Groq Resume PDF Error:");
     throw error;
   }
 }

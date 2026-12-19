@@ -27,16 +27,18 @@ const Register = () => {
 
 
   return (
-    <main>
+    <main className="auth-screen">
       <div className="form-container">
-        <h1>Register</h1>
+        <div className="wordmark">Job<span>Prep</span></div>
+            <h1>Create your account</h1>
+            <p>Turn a job description and your experience into a focused interview practice plan.</p>
 
         <form onSubmit={handleSubmit}>
           <div className="input-group">
             <label htmlFor="username">Username</label>
             <input
             onChange = {(e) => setUsername(e.target.value)}
-              type="text"
+              required type="text"
               id="username"
               name="username"
               placeholder="Enter your username"
@@ -46,7 +48,7 @@ const Register = () => {
             <label htmlFor="email">Email</label>
             <input
             onChange = {(e) => setEmail(e.target.value)}
-              type="email"
+              required type="email"
               id="email"
               name="email"
               placeholder="Enter your email"
@@ -56,7 +58,7 @@ const Register = () => {
             <label htmlFor="password">Password</label>
             <input
             onChange = {(e) => setPassword(e.target.value)}
-              type="password"
+              required type="password"
               id="password"
               name="password"
               placeholder="Enter your password"

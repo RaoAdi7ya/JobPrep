@@ -1,18 +1,11 @@
 const mongoose = require("mongoose");
-const dns = require("node:dns");
-
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
-
-async function connectToDB(){
-    try{
-        await mongoose.connect(process.env.MONGO_URI)
-
-        console.log("connected to database")
-    }
-    catch(err){
-        console.log(err)
-    }
-}
-
-module.exports = connectToDB
+let pending;
+module.exports = async function connectToDB() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!pending) {
+    pending = mongoose.connect(process.env.MONGO_URI, {
+      maxPoolSize: 5, serverSelectionTimeoutMS: 8000
+    }).finally(() => { pending = null; });
+  }
+  await pending;
+};
