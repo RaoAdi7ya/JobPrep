@@ -14,6 +14,10 @@ async function generateInterViewReportController(req, res) {
       return res.status(400).json({message: "Upload a PDF file."});
     }
     const { PDFParse } = require("pdf-parse");
+    if (process.env.VERCEL) {
+      const { getData } = require("pdf-parse/worker");
+      PDFParse.setWorker(getData());
+    }
     const parser = new PDFParse({ data: new Uint8Array(req.file.buffer) });
     try { resumeText = (await parser.getText({ first: 10 })).text; }
     catch { return res.status(400).json({ message: "Cannot read this PDF." }); }
