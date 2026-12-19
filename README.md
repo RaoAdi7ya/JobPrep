@@ -1,5 +1,7 @@
 # JobPrep
 
+[Open JobPrep](https://jobprep-two-delta.vercel.app)  ·  [![Verify](https://github.com/RaoAdi7ya/JobPrep/actions/workflows/verify.yml/badge.svg)](https://github.com/RaoAdi7ya/JobPrep/actions)
+
 **Interview practice tailored to a job description.** Bring a résumé or describe your experience, then review technical questions, behavioral prompts, skill gaps and a study plan.
 
 [Run locally](#run-locally) · [How it works](#how-it-works) · [Verification](#verification)
